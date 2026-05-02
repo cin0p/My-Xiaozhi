@@ -1,4 +1,4 @@
-name: Build Xiaozhi ESP32 Firmware
+name: Build Xiaozhi Firmware
 
 on:
   workflow_dispatch:
@@ -7,12 +7,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-      with:
-        repository: xiaozhi-esp32/xiaozhi-esp32
-        path: xiaozhi-esp32
-
     - name: Install ESP-IDF
       run: |
         sudo apt-get update
@@ -22,12 +16,17 @@ jobs:
         git clone --recursive https://github.com/espressif/esp-idf.git
         cd esp-idf
         ./install.sh esp32c3
-        echo "source ~/esp/esp-idf/export.sh" >> $HOME/.bashrc
 
-    - name: Configure and build firmware
-      working-directory: xiaozhi-esp32
+    - name: Clone xiaozhi-esp32
+      run: |
+        cd ~
+        git clone https://github.com/xiaozhi-esp32/xiaozhi-esp32.git
+        cd xiaozhi-esp32
+
+    - name: Configure and build
       run: |
         source ~/esp/esp-idf/export.sh
+        cd ~/xiaozhi-esp32
         echo "CONFIG_I2C_MASTER_SDA=21" >> sdkconfig.defaults
         echo "CONFIG_I2C_MASTER_SCL=22" >> sdkconfig.defaults
         echo "CONFIG_OLED_I2C_ADDRESS=0x3C" >> sdkconfig.defaults
@@ -41,5 +40,5 @@ jobs:
     - name: Upload firmware
       uses: actions/upload-artifact@v4
       with:
-        name: xiaozhi-firmware
-        path: xiaozhi-esp32/build/*.bin
+        name: firmware
+        path: ~/xiaozhi-esp32/build/*.bin
