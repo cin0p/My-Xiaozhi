@@ -7,26 +7,27 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+    - name: Checkout xiaozhi-esp32
+      uses: actions/checkout@v4
+      with:
+        repository: xiaozhi-esp32/xiaozhi-esp32
+        path: xiaozhi-esp32
+        submodules: recursive
+
     - name: Install ESP-IDF
       run: |
         sudo apt-get update
-        sudo apt-get install -y git wget flex bison gperf python3 python3-pip python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util
+        sudo apt-get install -y git wget flex bison gperf python3 python3-pip cmake ninja-build ccache libffi-dev libssl-dev dfu-util
         mkdir -p ~/esp
         cd ~/esp
         git clone --recursive https://github.com/espressif/esp-idf.git
         cd esp-idf
         ./install.sh esp32c3
 
-    - name: Clone xiaozhi-esp32
-      run: |
-        cd ~
-        git clone https://github.com/xiaozhi-esp32/xiaozhi-esp32.git
-        cd xiaozhi-esp32
-
     - name: Configure and build
       run: |
         source ~/esp/esp-idf/export.sh
-        cd ~/xiaozhi-esp32
+        cd $GITHUB_WORKSPACE/xiaozhi-esp32
         echo "CONFIG_I2C_MASTER_SDA=21" >> sdkconfig.defaults
         echo "CONFIG_I2C_MASTER_SCL=22" >> sdkconfig.defaults
         echo "CONFIG_OLED_I2C_ADDRESS=0x3C" >> sdkconfig.defaults
@@ -41,4 +42,4 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: firmware
-        path: ~/xiaozhi-esp32/build/*.bin
+        path: ${{ github.workspace }}/xiaozhi-esp32/build/*.bin
